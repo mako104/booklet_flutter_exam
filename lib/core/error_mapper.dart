@@ -1,5 +1,6 @@
 import 'dart:io';
 
+import 'package:dio/dio.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
 
@@ -38,6 +39,19 @@ String mapError(Object error) {
         return 'err_permission';
       default:
         return 'err_firebase';
+    }
+  }
+  if (error is DioException) {
+    switch (error.type) {
+      case DioExceptionType.connectionTimeout:
+      case DioExceptionType.sendTimeout:
+      case DioExceptionType.receiveTimeout:
+        return 'err_timeout';
+      case DioExceptionType.badResponse:
+        final code = error.response?.statusCode ?? 0;
+        return code == 429 ? 'err_too_many' : 'err_server';
+      default:
+        return 'err_network';
     }
   }
   if (error is SocketException) return 'err_network';
