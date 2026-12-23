@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
+import '../widgets/animations.dart';
 
 // Цвета фирменного стиля Booklet (перенесены из Kotlin-версии).
 const Color kBlack = Color(0xFF000000);
@@ -65,6 +66,10 @@ ThemeData buildTheme({required bool dark}) {
   return base.copyWith(
     scaffoldBackgroundColor: dark ? kBlack : kLightGrey,
     textTheme: textTheme,
+    pageTransitionsTheme: const PageTransitionsTheme(builders: {
+      TargetPlatform.android: FadeSlidePageTransitionsBuilder(),
+      TargetPlatform.iOS: FadeSlidePageTransitionsBuilder(),
+    }),
     appBarTheme: AppBarTheme(
       backgroundColor: cs.surface,
       foregroundColor: cs.onSurface,
