@@ -1,24 +1,18 @@
+import 'package:firebase_core/firebase_core.dart';
+import 'package:firebase_messaging/firebase_messaging.dart';
 import 'package:flutter/material.dart';
+import 'package:intl/date_symbol_data_local.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 
-import 'core/app_theme.dart';
+import 'app.dart';
+import 'firebase_options.dart';
+import 'services/messaging_service.dart';
 
-/// Каркас приложения (на этапе инициализации проекта). Полноценная точка входа
-/// с Firebase, BLoC и навигацией появляется в коммите «wiring».
-void main() {
-  runApp(const BookletPlaceholder());
-}
-
-class BookletPlaceholder extends StatelessWidget {
-  const BookletPlaceholder({super.key});
-
-  @override
-  Widget build(BuildContext context) {
-    return MaterialApp(
-      title: 'Booklet',
-      debugShowCheckedModeBanner: false,
-      theme: buildTheme(dark: false),
-      darkTheme: buildTheme(dark: true),
-      home: const Scaffold(body: Center(child: Text('Booklet'))),
-    );
-  }
+Future<void> main() async {
+  WidgetsFlutterBinding.ensureInitialized();
+  await Firebase.initializeApp(options: DefaultFirebaseOptions.currentPlatform);
+  FirebaseMessaging.onBackgroundMessage(firebaseMessagingBackgroundHandler);
+  await initializeDateFormatting();
+  final prefs = await SharedPreferences.getInstance();
+  runApp(BookletApp(deps: AppDependencies(prefs)));
 }
