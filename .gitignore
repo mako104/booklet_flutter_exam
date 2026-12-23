@@ -1,0 +1,23 @@
+# Flutter / Dart
+.dart_tool/
+.packages
+.flutter-plugins
+.flutter-plugins-dependencies
+build/
+pubspec.lock
+*.iml
+.idea/
+.vscode/
+
+# Секреты Firebase — НЕЛЬЗЯ публиковать в открытом репозитории
+lib/firebase_options.dart
+android/app/google-services.json
+android/key.properties
+*.jks
+*.keystore
+
+# Служебные файлы для сборки истории коммитов (не часть проекта)
+history/
+commit_history.sh
+.git_authors
+*.final.bak
