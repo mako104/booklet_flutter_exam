@@ -20,8 +20,9 @@ void main() {
     expect(goal(GoalType.books, 5, 2025).currentFor(books), 1);
   });
 
-  test('pages goal sums pages of finished books', () {
-    expect(goal(GoalType.pages, 1000, 2026).currentFor(books), 500);
+  test('pages goal counts finished books and pages already read in books in progress', () {
+    // 300 + 200 (завершены в 2026) + 50 (читается сейчас)
+    expect(goal(GoalType.pages, 1000, 2026).currentFor(books), 550);
   });
 
   test('fraction is clamped and achieved flag is set', () {

@@ -8,6 +8,7 @@ import '../../models/catalog_book.dart';
 import '../../widgets/animations.dart';
 import '../../widgets/cover_image.dart';
 import '../../widgets/state_views.dart';
+import '../reader/online_reader_screen.dart';
 
 /// Вкладка 2 — онлайн-каталог (Open Library API через Retrofit + Dio).
 class CatalogScreen extends StatefulWidget {
@@ -19,6 +20,7 @@ class CatalogScreen extends StatefulWidget {
 
 class _CatalogScreenState extends State<CatalogScreen> {
   final _controller = TextEditingController();
+  bool _onlyFree = false;
 
   @override
   void dispose() {
@@ -50,6 +52,19 @@ class _CatalogScreenState extends State<CatalogScreen> {
               ),
             ),
           ),
+          Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 16),
+            child: Align(
+              alignment: Alignment.centerLeft,
+              child: FilterChip(
+                showCheckmark: false,
+                avatar: const Icon(Icons.lock_open, size: 16),
+                label: Text(context.tr('only_free')),
+                selected: _onlyFree,
+                onSelected: (v) => setState(() => _onlyFree = v),
+              ),
+            ),
+          ),
           Expanded(
             child: BlocBuilder<CatalogCubit, CatalogState>(
               builder: (context, state) => switch (state.status) {
@@ -60,7 +75,8 @@ class _CatalogScreenState extends State<CatalogScreen> {
                   const EmptyView(icon: Icons.search_off, titleKey: 'catalog_empty', subtitleKey: 'catalog_empty_hint'),
                 CatalogStatus.failure =>
                   ErrorView(messageKey: state.errorKey, onRetry: context.read<CatalogCubit>().retry),
-                CatalogStatus.success => _ResultsList(results: state.results),
+                CatalogStatus.success => _ResultsList(
+                    results: _onlyFree ? state.results.where((b) => b.isFreeToRead).toList() : state.results),
               },
             ),
           ),
@@ -82,6 +98,10 @@ class _ResultsList extends StatelessWidget {
         (b) => b.title.toLowerCase() == c.title.toLowerCase() && b.author.toLowerCase() == c.author.toLowerCase());
     final cs = Theme.of(context).colorScheme;
     final tt = Theme.of(context).textTheme;
+
+    if (results.isEmpty) {
+      return const EmptyView(icon: Icons.lock_open, titleKey: 'catalog_empty', subtitleKey: 'free_empty_hint');
+    }
 
     return ListView.builder(
       padding: const EdgeInsets.fromLTRB(16, 0, 16, 16),
@@ -114,6 +134,15 @@ class _ResultsList extends StatelessWidget {
                               maxLines: 1,
                               overflow: TextOverflow.ellipsis),
                         if (meta.isNotEmpty) Text(meta, style: tt.labelSmall),
+                        if (item.isFreeToRead)
+                          TextButton.icon(
+                            style: TextButton.styleFrom(
+                                padding: EdgeInsets.zero, minimumSize: const Size(0, 32), alignment: Alignment.centerLeft),
+                            onPressed: () => Navigator.of(context).push(MaterialPageRoute<void>(
+                                builder: (_) => OnlineReaderScreen(onlineId: item.onlineId!, title: item.title))),
+                            icon: const Icon(Icons.menu_book, size: 18),
+                            label: Text(context.tr('read_free')),
+                          ),
                       ],
                     ),
                   ),

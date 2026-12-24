@@ -9,6 +9,8 @@ import '../../models/book.dart';
 import '../../widgets/animations.dart';
 import '../../widgets/book_card.dart' show statusIcon;
 import '../../widgets/cover_image.dart';
+import '../reader/online_reader_screen.dart';
+import '../reader/pdf_reader_screen.dart';
 import 'book_form_screen.dart';
 
 /// Детали книги: прогресс чтения, статус, заметки, избранное, редактирование и удаление.
@@ -49,10 +51,7 @@ class BookDetailScreen extends StatelessWidget {
             padding: const EdgeInsets.all(16),
             children: [
               Center(
-                child: Hero(
-                  tag: 'cover_${book.id}',
-                  child: CoverImage(url: book.coverUrl, width: 150, height: 220, radius: 12),
-                ),
+                child: CoverImage(url: book.coverUrl, width: 150, height: 220, radius: 12),
               ),
               const SizedBox(height: 16),
               Text(book.title, style: Theme.of(context).textTheme.headlineSmall, textAlign: TextAlign.center),
@@ -76,6 +75,24 @@ class BookDetailScreen extends StatelessWidget {
                       style: Theme.of(context).textTheme.labelMedium),
                 ],
               ),
+              if (book.pdfPath != null) ...[
+                const SizedBox(height: 16),
+                FilledButton.icon(
+                  onPressed: () => Navigator.of(context)
+                      .push(MaterialPageRoute<void>(builder: (_) => PdfReaderScreen(bookId: book.id))),
+                  icon: const Icon(Icons.chrome_reader_mode),
+                  label: Text(context.tr('read_book')),
+                ),
+              ],
+              if (book.onlineId != null) ...[
+                const SizedBox(height: 12),
+                OutlinedButton.icon(
+                  onPressed: () => Navigator.of(context).push(MaterialPageRoute<void>(
+                      builder: (_) => OnlineReaderScreen(onlineId: book.onlineId!, title: book.title))),
+                  icon: const Icon(Icons.public),
+                  label: Text(context.tr('read_online')),
+                ),
+              ],
               const SizedBox(height: 16),
               _ProgressCard(book: book),
               const SizedBox(height: 12),

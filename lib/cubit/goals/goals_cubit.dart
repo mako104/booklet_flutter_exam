@@ -113,7 +113,7 @@ class GoalsCubit extends Cubit<GoalsState> {
       status: LoadStatus.success,
       goals: sorted.map((g) => g.progressFor(books)).toList(),
       booksThisYear: done.length,
-      pagesThisYear: done.fold<int>(0, (s, b) => s + b.totalPages),
+      pagesThisYear: ReadingGoal.pagesReadIn(books, year),
     ));
   }
 

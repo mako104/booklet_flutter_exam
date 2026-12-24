@@ -2,7 +2,6 @@ import 'dart:io';
 
 import 'package:dio/dio.dart';
 import 'package:firebase_auth/firebase_auth.dart';
-import 'package:cloud_firestore/cloud_firestore.dart';
 
 /// Централизованная обработка ошибок: любое исключение -> ключ локализации.
 /// UI показывает `context.tr(key)`, поэтому тексты ошибок переводятся на 3 языка.

@@ -11,7 +11,7 @@ IconData statusIcon(ReadingStatus s) => switch (s) {
       ReadingStatus.completed => Icons.check_circle,
     };
 
-/// Карточка книги для списков: обложка (Hero), название, автор, тег, прогресс, избранное.
+/// Карточка книги для списков: обложка, название, автор, тег, прогресс, избранное.
 class BookCard extends StatelessWidget {
   const BookCard({
     super.key,
@@ -44,10 +44,7 @@ class BookCard extends StatelessWidget {
             child: Row(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Hero(
-                  tag: 'cover_${book.id}',
-                  child: CoverImage(url: book.coverUrl, width: 72, height: 104),
-                ),
+                CoverImage(url: book.coverUrl, width: 72, height: 104),
                 const SizedBox(width: 12),
                 Expanded(
                   child: Column(

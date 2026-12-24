@@ -68,4 +68,13 @@ void main() {
     expect(b.pages, 412);
     expect(b.coverUrl, 'https://covers.openlibrary.org/b/id/123-M.jpg');
   });
+
+  test('only public-domain books with archive id are readable online', () {
+    OpenLibraryDoc doc(Map<String, dynamic> extra) =>
+        OpenLibraryDoc.fromJson({'key': '/w/1', 'title': 'T', ...extra});
+    expect(doc({'ebook_access': 'public', 'ia': ['dune00herb']}).toDomain().onlineId, 'dune00herb');
+    expect(doc({'ebook_access': 'borrowable', 'ia': ['x']}).toDomain().isFreeToRead, isFalse);
+    expect(doc({'ebook_access': 'public'}).toDomain().isFreeToRead, isFalse);
+    expect(doc({'ebook_access': 'public', 'ia': ['abc']}).toDomain().toBook().onlineId, 'abc');
+  });
 }

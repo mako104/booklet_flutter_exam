@@ -1,10 +1,16 @@
+import 'dart:io';
+
+import 'package:file_picker/file_picker.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:path/path.dart' as p;
+import 'package:path_provider/path_provider.dart';
 
 import '../../core/validators.dart';
 import '../../cubit/library/library_cubit.dart';
 import '../../l10n/app_localizations.dart';
 import '../../models/book.dart';
+import '../../widgets/state_views.dart' show showSnack;
 import '../auth/auth_widgets.dart' show translateError;
 
 /// Создание и редактирование книги (Create / Update).
@@ -26,6 +32,7 @@ class _BookFormScreenState extends State<BookFormScreen> {
   late final TextEditingController _pages =
       TextEditingController(text: (widget.book?.totalPages ?? 0) > 0 ? '${widget.book!.totalPages}' : '');
   late BookTag _tag = widget.book?.tag ?? BookTag.hobby;
+  late String? _pdfPath = widget.book?.pdfPath;
 
   bool get _isEdit => widget.book != null;
 
@@ -36,6 +43,22 @@ class _BookFormScreenState extends State<BookFormScreen> {
     _description.dispose();
     _pages.dispose();
     super.dispose();
+  }
+
+  /// Выбор PDF и копирование в папку приложения (чтобы файл не пропал из кэша).
+  Future<void> _pickPdf() async {
+    try {
+      final result = await FilePicker.platform.pickFiles(type: FileType.custom, allowedExtensions: ['pdf']);
+      final src = result?.files.single.path;
+      if (src == null) return;
+      final dir = await getApplicationDocumentsDirectory();
+      final target = p.join(dir.path, 'books');
+      await Directory(target).create(recursive: true);
+      final saved = await File(src).copy(p.join(target, '${DateTime.now().millisecondsSinceEpoch}_${p.basename(src)}'));
+      if (mounted) setState(() => _pdfPath = saved.path);
+    } catch (_) {
+      if (mounted) showSnack(context, 'pdf_error', error: true);
+    }
   }
 
   void _save() {
@@ -50,6 +73,7 @@ class _BookFormScreenState extends State<BookFormScreen> {
         description: _description.text.trim(),
         tag: _tag,
         totalPages: pages,
+        pdfPath: _pdfPath,
         addedAt: DateTime.now(),
       ));
     } else {
@@ -59,6 +83,8 @@ class _BookFormScreenState extends State<BookFormScreen> {
         description: _description.text.trim(),
         tag: _tag,
         totalPages: pages,
+        pdfPath: _pdfPath,
+        clearPdf: _pdfPath == null,
       );
       // при изменении числа страниц пересчитываем прогресс и статус
       cubit.updateBook(pages > 0 && pages != old.totalPages ? updated.withProgress(old.currentPage) : updated);
@@ -118,6 +144,27 @@ class _BookFormScreenState extends State<BookFormScreen> {
                       ),
                   ],
                 ),
+                const SizedBox(height: 16),
+                Text(context.tr('pdf_file'), style: Theme.of(context).textTheme.titleSmall),
+                const SizedBox(height: 8),
+                if (_pdfPath == null)
+                  OutlinedButton.icon(
+                    onPressed: _pickPdf,
+                    icon: const Icon(Icons.attach_file),
+                    label: Text(context.tr('attach_pdf')),
+                  )
+                else
+                  Card(
+                    child: ListTile(
+                      leading: const Icon(Icons.picture_as_pdf),
+                      title: Text(p.basename(_pdfPath!).replaceFirst(RegExp(r'^\d+_'), ''), maxLines: 1, overflow: TextOverflow.ellipsis),
+                      trailing: IconButton(
+                        tooltip: context.tr('remove_pdf'),
+                        icon: const Icon(Icons.close),
+                        onPressed: () => setState(() => _pdfPath = null),
+                      ),
+                    ),
+                  ),
                 const SizedBox(height: 24),
                 SizedBox(
                   width: double.infinity,

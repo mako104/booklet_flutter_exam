@@ -19,7 +19,16 @@ class AuthCubit extends Cubit<AuthState> {
       )),
       onError: (Object e) => emit(state.copyWith(status: AuthStatus.unauthenticated, errorKey: mapError(e))),
     );
+    // Страховка: если сессия не определилась за 6 с, не висим на загрузке.
+    // Если поток потом всё же вернёт пользователя, статус обновится сам.
+    _timeout = Timer(const Duration(seconds: 6), () {
+      if (!isClosed && state.status == AuthStatus.unknown) {
+        emit(state.copyWith(status: AuthStatus.unauthenticated));
+      }
+    });
   }
+
+  Timer? _timeout;
 
   final AuthService _auth;
   final UserRepository _users;
@@ -66,6 +75,7 @@ class AuthCubit extends Cubit<AuthState> {
 
   @override
   Future<void> close() {
+    _timeout?.cancel();
     _sub?.cancel();
     return super.close();
   }

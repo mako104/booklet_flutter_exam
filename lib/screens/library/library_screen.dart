@@ -61,6 +61,7 @@ class _LibraryScreenState extends State<LibraryScreen> {
             ],
           ),
           floatingActionButton: FloatingActionButton.extended(
+            heroTag: null,
             onPressed: () => Navigator.of(context)
                 .push(MaterialPageRoute<void>(builder: (_) => const BookFormScreen())),
             icon: const Icon(Icons.add),

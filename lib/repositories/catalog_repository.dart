@@ -11,11 +11,11 @@ class ApiCatalogRepository implements CatalogRepository {
 
   final OpenLibraryApi _api;
 
-  static const _fields = 'key,title,author_name,first_publish_year,number_of_pages_median,cover_i';
+  static const _fields = 'key,title,author_name,first_publish_year,number_of_pages_median,cover_i,ia,ebook_access';
 
   @override
   Future<List<CatalogBook>> search(String query) async {
-    final response = await _api.search(query.trim(), 20, _fields);
+    final response = await _api.search(query.trim(), 40, _fields);
     return response.docs.where((d) => d.title.isNotEmpty).map((d) => d.toDomain()).toList();
   }
 }

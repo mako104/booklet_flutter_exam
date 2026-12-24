@@ -24,6 +24,7 @@ class GoalsScreen extends StatelessWidget {
         return Scaffold(
           appBar: AppBar(title: Text(context.tr('goals_title'))),
           floatingActionButton: FloatingActionButton.extended(
+            heroTag: null,
             onPressed: () => _addGoal(context),
             icon: const Icon(Icons.flag),
             label: Text(context.tr('add_goal')),

@@ -26,6 +26,8 @@ class OpenLibraryDoc {
     this.firstPublishYear,
     this.pages,
     this.coverId,
+    this.archiveIds = const [],
+    this.ebookAccess,
   });
 
   final String key;
@@ -34,6 +36,10 @@ class OpenLibraryDoc {
   final int? firstPublishYear;
   final int? pages;
   final int? coverId;
+
+  /// Идентификаторы Internet Archive (поле `ia`) и тип доступа к электронной версии.
+  final List<String> archiveIds;
+  final String? ebookAccess;
 
   factory OpenLibraryDoc.fromJson(Map<String, dynamic> json) {
     final authors = json['author_name'];
@@ -44,6 +50,8 @@ class OpenLibraryDoc {
       firstPublishYear: (json['first_publish_year'] as num?)?.toInt(),
       pages: (json['number_of_pages_median'] as num?)?.toInt(),
       coverId: (json['cover_i'] as num?)?.toInt(),
+      archiveIds: json['ia'] is List ? (json['ia'] as List).whereType<String>().toList() : const [],
+      ebookAccess: json['ebook_access'] as String?,
     );
   }
 
@@ -54,5 +62,7 @@ class OpenLibraryDoc {
         year: firstPublishYear,
         pages: pages ?? 0,
         coverUrl: coverId == null ? null : 'https://covers.openlibrary.org/b/id/$coverId-M.jpg',
+        // бесплатно читаемы только книги с открытым доступом (public domain)
+        onlineId: ebookAccess == 'public' && archiveIds.isNotEmpty ? archiveIds.first : null,
       );
 }

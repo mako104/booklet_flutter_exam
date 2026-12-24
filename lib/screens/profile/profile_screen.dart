@@ -1,5 +1,4 @@
 import 'package:flutter/material.dart';
-import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
 import '../../cubit/auth/auth_cubit.dart';
@@ -212,27 +211,6 @@ class _NotificationsCard extends StatelessWidget {
                   Text(context.tr(granted ? 'push_allowed' : 'push_denied')),
                 ],
               ),
-            ),
-            const SizedBox(height: 8),
-            ValueListenableBuilder<String?>(
-              valueListenable: messaging.token,
-              builder: (context, token, _) => token == null
-                  ? Text(context.tr('token_loading'), style: tt.bodySmall)
-                  : Row(
-                      children: [
-                        Expanded(
-                          child: Text(token, maxLines: 2, overflow: TextOverflow.ellipsis, style: tt.bodySmall),
-                        ),
-                        IconButton(
-                          tooltip: context.tr('copy_token'),
-                          icon: const Icon(Icons.copy),
-                          onPressed: () async {
-                            await Clipboard.setData(ClipboardData(text: token));
-                            if (context.mounted) showSnack(context, 'token_copied');
-                          },
-                        ),
-                      ],
-                    ),
             ),
           ],
         ),

@@ -17,6 +17,7 @@ class LibraryCubit extends Cubit<LibraryState> {
   final PreferencesService _prefs;
   StreamSubscription<List<Book>>? _sub;
   String? _uid;
+  Timer? _loadTimeout;
 
   static LibrarySort _sortFromName(String name) =>
       LibrarySort.values.firstWhere((s) => s.name == name, orElse: () => LibrarySort.recent);
@@ -26,13 +27,23 @@ class LibraryCubit extends Cubit<LibraryState> {
     _sub?.cancel();
     _uid = uid;
     emit(state.copyWith(status: LoadStatus.loading, books: const []));
+    _loadTimeout?.cancel();
+    _loadTimeout = Timer(const Duration(seconds: 8), () {
+      if (!isClosed && state.status == LoadStatus.loading) {
+        emit(state.copyWith(status: LoadStatus.failure, errorKey: 'err_network'));
+      }
+    });
     _sub = _repo.watchBooks(uid).listen(
-      (books) => emit(state.copyWith(status: LoadStatus.success, books: books)),
+      (books) {
+        _loadTimeout?.cancel();
+        emit(state.copyWith(status: LoadStatus.success, books: books));
+      },
       onError: (Object e) => emit(state.copyWith(status: LoadStatus.failure, errorKey: mapError(e))),
     );
   }
 
   void unbind() {
+    _loadTimeout?.cancel();
     _sub?.cancel();
     _sub = null;
     _uid = null;
@@ -96,6 +107,7 @@ class LibraryCubit extends Cubit<LibraryState> {
 
   @override
   Future<void> close() {
+    _loadTimeout?.cancel();
     _sub?.cancel();
     return super.close();
   }

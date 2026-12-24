@@ -23,15 +23,29 @@ class ReadingGoal extends Equatable {
   final int year;
   final DateTime createdAt;
 
-  /// Прогресс считается по книгам, завершённым в году цели.
+  /// Цель «книги» считает книги, завершённые в году цели.
+  /// Цель «страницы» считает все прочитанные страницы: завершённые книги года
+  /// целиком и уже прочитанную часть книг, которые читаются сейчас.
   int currentFor(List<Book> books) {
-    final done = books.where((b) => b.status == ReadingStatus.completed && b.finishedAt?.year == year);
     switch (type) {
       case GoalType.books:
-        return done.length;
+        return books.where((b) => b.status == ReadingStatus.completed && b.finishedAt?.year == year).length;
       case GoalType.pages:
-        return done.fold<int>(0, (sum, b) => sum + b.totalPages);
+        return pagesReadIn(books, year);
     }
+  }
+
+  /// Сколько страниц прочитано: завершённые в [year] книги + текущая страница книг «читаю».
+  static int pagesReadIn(List<Book> books, int year) {
+    var sum = 0;
+    for (final b in books) {
+      if (b.status == ReadingStatus.completed && b.finishedAt?.year == year) {
+        sum += b.totalPages;
+      } else if (b.status == ReadingStatus.inProgress) {
+        sum += b.currentPage;
+      }
+    }
+    return sum;
   }
 
   GoalProgress progressFor(List<Book> books) => GoalProgress(goal: this, current: currentFor(books));

@@ -27,6 +27,8 @@ class Book extends Equatable {
     this.isFavorite = false,
     this.notes = '',
     this.coverUrl,
+    this.pdfPath,
+    this.onlineId,
     required this.addedAt,
     this.finishedAt,
   });
@@ -42,6 +44,12 @@ class Book extends Equatable {
   final bool isFavorite;
   final String notes;
   final String? coverUrl;
+
+  /// Локальный путь к прикреплённому PDF-файлу (читалка); null — файла нет.
+  final String? pdfPath;
+
+  /// Идентификатор книги на Internet Archive для бесплатного чтения онлайн; null — нет.
+  final String? onlineId;
   final DateTime addedAt;
   final DateTime? finishedAt;
 
@@ -65,6 +73,9 @@ class Book extends Equatable {
     bool? isFavorite,
     String? notes,
     String? coverUrl,
+    String? pdfPath,
+    bool clearPdf = false,
+    String? onlineId,
     DateTime? addedAt,
     DateTime? finishedAt,
     bool clearFinishedAt = false,
@@ -81,6 +92,8 @@ class Book extends Equatable {
       isFavorite: isFavorite ?? this.isFavorite,
       notes: notes ?? this.notes,
       coverUrl: coverUrl ?? this.coverUrl,
+      pdfPath: clearPdf ? null : (pdfPath ?? this.pdfPath),
+      onlineId: onlineId ?? this.onlineId,
       addedAt: addedAt ?? this.addedAt,
       finishedAt: clearFinishedAt ? null : (finishedAt ?? this.finishedAt),
     );
@@ -128,6 +141,8 @@ class Book extends Equatable {
         'isFavorite': isFavorite,
         'notes': notes,
         'coverUrl': coverUrl,
+        'pdfPath': pdfPath,
+        'onlineId': onlineId,
         'addedAt': Timestamp.fromDate(addedAt),
         'finishedAt': finishedAt == null ? null : Timestamp.fromDate(finishedAt!),
       };
@@ -146,6 +161,8 @@ class Book extends Equatable {
       isFavorite: (m['isFavorite'] as bool?) ?? false,
       notes: (m['notes'] ?? '') as String,
       coverUrl: m['coverUrl'] as String?,
+      pdfPath: m['pdfPath'] as String?,
+      onlineId: m['onlineId'] as String?,
       addedAt: date(m['addedAt']) ?? DateTime.now(),
       finishedAt: date(m['finishedAt']),
     );
@@ -154,6 +171,6 @@ class Book extends Equatable {
   @override
   List<Object?> get props => [
         id, title, author, description, tag, status, totalPages, currentPage,
-        isFavorite, notes, coverUrl, addedAt, finishedAt,
+        isFavorite, notes, coverUrl, pdfPath, onlineId, addedAt, finishedAt,
       ];
 }

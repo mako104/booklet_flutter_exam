@@ -57,10 +57,43 @@ class AppDependencies {
   late final MessagingService messaging;
 }
 
-class BookletApp extends StatelessWidget {
+class BookletApp extends StatefulWidget {
   const BookletApp({super.key, required this.deps});
 
   final AppDependencies deps;
+
+  @override
+  State<BookletApp> createState() => _BookletAppState();
+}
+
+class _BookletAppState extends State<BookletApp> {
+  AppDependencies get deps => widget.deps;
+
+  @override
+  void initState() {
+    super.initState();
+    // Сессия Firebase могла определиться ещё до построения дерева виджетов:
+    // BlocListener такое состояние не увидит, поэтому применяем текущее вручную.
+    _applyAuth(deps.auth.state);
+  }
+
+  void _applyAuth(AuthState state) {
+    final user = state.user;
+    if (state.status == AuthStatus.authenticated && user != null) {
+      deps.library.bind(user.uid);
+      deps.goals.bind(user.uid);
+      deps.profile.bind(user.uid, user.email);
+      deps.messaging.start(user.uid);
+    } else if (state.status == AuthStatus.unauthenticated) {
+      deps.library.unbind();
+      deps.goals.unbind();
+      deps.profile.unbind();
+      deps.messaging.stop();
+      deps.nav.select(0);
+      deps.catalog.search('');
+      deps.navigatorKey.currentState?.popUntil((r) => r.isFirst);
+    }
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -79,23 +112,7 @@ class BookletApp extends StatelessWidget {
         child: BlocListener<AuthCubit, AuthState>(
           // Привязка данных к пользователю: вход -> подписка на Firestore и FCM, выход -> отписка.
           listenWhen: (a, b) => a.status != b.status || a.user?.uid != b.user?.uid,
-          listener: (context, state) {
-            final user = state.user;
-            if (state.status == AuthStatus.authenticated && user != null) {
-              deps.library.bind(user.uid);
-              deps.goals.bind(user.uid);
-              deps.profile.bind(user.uid, user.email);
-              deps.messaging.start(user.uid);
-            } else if (state.status == AuthStatus.unauthenticated) {
-              deps.library.unbind();
-              deps.goals.unbind();
-              deps.profile.unbind();
-              deps.messaging.stop();
-              deps.nav.select(0);
-              deps.catalog.search('');
-              deps.navigatorKey.currentState?.popUntil((r) => r.isFirst);
-            }
-          },
+          listener: (context, state) => _applyAuth(state),
           child: BlocBuilder<SettingsCubit, SettingsState>(
             builder: (context, settings) => MaterialApp(
               title: 'Booklet',
